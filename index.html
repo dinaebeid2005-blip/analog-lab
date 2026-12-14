@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog Communications Lab - Final Project</title>
+<style>
+  :root {
+    --bg:#f3f4fa; --card:#ffffff; --ink:#1b1d33; --ink2:#5d6180; --line:#e3e5f0;
+    --violet:#6b4ce6; --violet-soft:#efeaff; --indigo:#2b1f6b; --cyan:#1fa8cb; --coral:#ee6a60; --amber:#cf8a24; --pink:#e0609a;
+    --grad:linear-gradient(120deg,#2b1f6b 0%,#5534c9 48%,#1f8fb5 100%);
+    --grad-btn:linear-gradient(120deg,#6b4ce6,#1fa8cb);
+    --scope:#131a35; --scope-grid:rgba(214,222,255,.09); --scope-axis:rgba(214,222,255,.26);
+    --scope-ink:#eef0ff; --scope-ink2:#a4abd0;
+    --series-rec:#1fa8cb; --series-orig:#ee6a60;
+    --ch1:#1fa8cb; --ch2:#cf8a24; --ch3:#9a7bf0; --ch4:#e0609a;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  .hero { background:var(--grad); color:#fff; padding:22px 30px 20px; position:relative; overflow:hidden; }
+  .hero svg.waves { position:absolute; right:-40px; top:0; height:100%; width:62%; opacity:.22; pointer-events:none; }
+  .hero .row { display:flex; justify-content:space-between; gap:24px; align-items:flex-start; flex-wrap:wrap; position:relative; }
+  .hero .kicker { font-size:12px; letter-spacing:.22em; text-transform:uppercase; opacity:.85; font-weight:600; }
+  .hero h1 { margin:4px 0 2px; font-size:34px; font-weight:800; letter-spacing:-.01em; }
+  .hero .sub { font-size:15px; opacity:.9; max-width:640px; }
+  .hero .sup { display:inline-flex; align-items:center; gap:8px; margin-top:12px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:6px 14px; font-size:14px; }
+  .hero .sup b { font-weight:700; }
+  .chips { display:grid; grid-template-columns:repeat(2, auto); gap:8px; }
+  .chip { background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.24); border-radius:12px; padding:7px 12px; font-size:13.5px; line-height:1.25; }
+  .chip small { display:block; opacity:.78; font-size:12px; font-variant-numeric:tabular-nums; }
+  .teamttl { grid-column:1 / span 2; font-size:11px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; font-weight:600; }
+  nav.tabs { display:flex; gap:8px; padding:14px 30px 4px; flex-wrap:wrap; }
+  nav.tabs button { font:inherit; font-size:14px; font-weight:600; color:var(--ink2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:9px 18px; cursor:pointer; box-shadow:0 1px 2px rgba(30,30,80,.05); }
+  nav.tabs button.on { background:var(--grad-btn); border-color:transparent; color:#fff; }
+  nav.tabs button:not(.on):hover { border-color:#c9c3f2; color:var(--violet); }
+  .pagehead { padding:8px 30px 0; }
+  .pagehead h2 { margin:6px 0 2px; font-size:24px; font-weight:750; }
+  .pagehead p { margin:0; color:var(--ink2); font-size:14.5px; max-width:900px; }
+  .page { display:none; padding:14px 30px 26px; }
+  .page.on { display:block; }
+  .readouts { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+  .ro { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 14px 10px 16px; position:relative; overflow:hidden; box-shadow:0 1px 3px rgba(30,30,80,.05); }
+  .ro::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--c, var(--violet)); }
+  .ro .k { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink2); font-weight:600; }
+  .ro .v { font-size:23px; font-weight:750; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .ro .s { font-size:12px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .bench { display:grid; grid-template-columns:340px minmax(0,1fr); gap:16px; align-items:start; }
+  .controls { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:0 0 14px; position:sticky; top:10px; box-shadow:0 2px 8px rgba(30,30,80,.06); overflow:hidden; }
+  .controls .chd { background:var(--violet-soft); padding:12px 18px; display:flex; align-items:center; gap:10px; border-bottom:1px solid #e1d9ff; }
+  .controls .chd .ic { width:30px; height:30px; border-radius:9px; background:var(--grad-btn); display:flex; align-items:center; justify-content:center; }
+  .controls .chd h3 { margin:0; font-size:16px; font-weight:700; }
+  .controls .cbody { padding:2px 18px 0; }
+  .sec { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--violet); font-weight:700; margin:16px 0 4px; }
+  .ctl { margin:10px 0; }
+  .ctl label.t { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .ctl label.t span { font-weight:600; color:var(--violet); font-variant-numeric:tabular-nums; }
+  select { width:100%; font:inherit; font-size:14px; padding:7px 8px; border:1px solid #d3d5e6; border-radius:9px; background:#fff; color:var(--ink); }
+  input[type=range] { width:100%; accent-color:var(--violet); }
+  .check { display:flex; gap:8px; align-items:center; font-size:13.5px; cursor:pointer; font-weight:600; }
+  .check input { accent-color:var(--violet); width:16px; height:16px; }
+  .file { font-size:12px; color:var(--ink2); margin-top:5px; min-height:15px; }
+  .seg { display:flex; border:1px solid #d3d5e6; border-radius:9px; overflow:hidden; }
+  .seg button { flex:1; font:inherit; font-size:12.5px; padding:7px 4px; border:none; background:#fff; color:var(--ink); cursor:pointer; }
+  .seg button + button { border-left:1px solid #d3d5e6; }
+  .seg button.on { background:var(--grad-btn); color:#fff; font-weight:600; }
+  .seg.dis { opacity:.45; pointer-events:none; }
+  .callout { background:var(--violet-soft); border-left:4px solid var(--violet); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.5; color:#2e2a52; margin:14px 0; }
+  .callout p { margin:0 0 6px; } .callout p:last-child { margin:0; }
+  .callout b { color:#4a2fb0; }
+  .listen { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .btn { font:inherit; font-size:13.5px; font-weight:600; border-radius:10px; padding:9px 10px; cursor:pointer; border:1px solid #d3d5e6; background:#fff; color:var(--ink); }
+  .btn:hover { border-color:#b9b0ee; }
+  .btn.play { background:var(--grad-btn); border-color:transparent; color:#fff; }
+  .btn.play.on { box-shadow:0 0 0 3px rgba(107,76,230,.28); }
+  .btn.stop { grid-column:1 / span 2; background:#fff1ef; border-color:#f6c2bd; color:#b23b31; }
+  .btn.reset { width:100%; margin-top:8px; font-weight:500; color:var(--ink2); }
+  .status { font-size:12px; color:var(--ink2); min-height:16px; margin-top:8px; }
+  .scopes { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+  .scope { background:var(--scope); border-radius:16px; padding:12px 14px 8px; color:var(--scope-ink); position:relative; box-shadow:0 4px 14px rgba(19,26,53,.18); }
+  .scope.wide { grid-column:1 / span 2; }
+  .scope .hd { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+  .scope .hd .tt { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .scope .hd .tt::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--dot, var(--cyan)); box-shadow:0 0 0 3px rgba(255,255,255,.08); }
+  .scope .hd .lg { font-size:12px; color:var(--scope-ink2); display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+  .scope .hd .lg i { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  .scope .hd .lg i.dash { background:repeating-linear-gradient(90deg, #e8e4ff 0 4px, transparent 4px 7px) !important; }
+  .scope canvas { width:100%; height:230px; display:block; cursor:crosshair; }
+  .busy { position:absolute; top:13px; right:16px; font-size:11px; color:#c9c1ff; opacity:0; transition:opacity .15s; }
+  .busy.on { opacity:1; }
+  .tip { position:fixed; pointer-events:none; background:#0c1128; color:#eef0ff; border:1px solid rgba(255,255,255,.16); border-radius:9px; padding:6px 9px; font-size:12px; line-height:1.45; font-variant-numeric:tabular-nums; display:none; z-index:10; white-space:nowrap; }
+  .tip i { display:inline-block; width:10px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  .loading { position:absolute; inset:44px 14px 14px; display:flex; align-items:center; justify-content:center; color:var(--scope-ink2); font-size:13px; }
+  .gallery { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; align-items:start; }
+  .gcard { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:0 2px 8px rgba(30,30,80,.06); }
+  .gnav { display:flex; gap:8px; margin-bottom:10px; }
+  .gnav select { flex:1; min-width:0; }
+  .gimg { background:#fff; border:1px solid var(--line); border-radius:12px; display:flex; align-items:center; justify-content:center; height:calc(100vh - 470px); min-height:340px; }
+  .gimg img { max-width:100%; max-height:100%; object-fit:contain; cursor:zoom-in; }
+  .obs { margin-top:12px; font-size:14px; line-height:1.55; }
+  .obs b, .heard b { color:#4a2fb0; }
+  .obs p { margin:4px 0; }
+  .grp { color:var(--violet); font-weight:700; font-size:13px; margin:14px 0 6px; letter-spacing:.02em; }
+  .snd { display:block; width:100%; text-align:left; margin:5px 0; font-weight:500; }
+  .snd.on { background:var(--violet-soft); border-color:#b9a8ff; }
+  .heard { background:var(--violet-soft); border-left:4px solid var(--violet); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.5; margin-top:12px; }
+  audio { width:100%; margin:8px 0 2px; }
+  .zoom { position:fixed; inset:0; background:rgba(12,17,40,.86); display:none; align-items:center; justify-content:center; padding:24px; cursor:zoom-out; z-index:20; }
+  .zoom img { max-width:100%; max-height:100%; background:#fff; border-radius:8px; }
+  footer { padding:4px 30px 24px; color:var(--ink2); font-size:12.5px; }
+  @media (max-width:1100px) { .bench, .gallery { grid-template-columns:1fr; } .controls { position:static; } .readouts { grid-template-columns:repeat(2, minmax(0,1fr)); } .scopes { grid-template-columns:1fr; } .scope.wide { grid-column:auto; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <svg class="waves" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 100 Q 25 20 50 100 T 100 100 T 150 100 T 200 100 T 250 100 T 300 100 T 350 100 T 400 100 T 450 100 T 500 100 T 550 100 T 600 100" fill="none" stroke="#fff" stroke-width="3"/>
+    <path d="M0 120 Q 60 60 120 120 T 240 120 T 360 120 T 480 120 T 600 120" fill="none" stroke="#9fe7ff" stroke-width="2"/>
+    <path d="M0 70 Q 15 40 30 70 T 60 70 T 90 70 T 120 70 T 150 70 T 180 70 T 210 70 T 240 70 T 270 70 T 300 70 T 330 70 T 360 70 T 390 70 T 420 70 T 450 70 T 480 70 T 510 70 T 540 70 T 570 70 T 600 70" fill="none" stroke="#ffb4ad" stroke-width="1.5"/>
+  </svg>
+  <div class="row">
+    <div>
+      <div class="kicker">Analog Communications · Final Project</div>
+      <h1>Analog Communications Lab</h1>
+      <div class="sub">Multi-channel voice FDM with SSB modulation, and FM stereo broadcasting under noise: simulated live in your browser.</div>
+      <div class="sup">🎓 Supervised by <b>Dr. Said El-Khamy</b></div>
+    </div>
+    <div class="chips">
+      <div class="teamttl">Project team</div>
+      <div class="chip">Dina Ibrahim<small>2304144</small></div>
+      <div class="chip">Lena Tarek<small>2304005</small></div>
+      <div class="chip">Salma Hady<small>2304046</small></div>
+      <div class="chip">Mariam Ahmed<small>2304242</small></div>
+    </div>
+  </div>
+</div>
+<nav class="tabs" id="tabs">
+  <button data-page="A" class="on">📡 Part A · SSB / FDM</button>
+  <button data-page="B">📻 Part B · FM stereo</button>
+  <button data-page="G">📄 Report figures &amp; sounds</button>
+</nav>
+<div class="pagehead"><h2 id="pageTitle"></h2><p id="pageLead"></p></div>
+
+<!-- ============================== PART A ============================== -->
+<section class="page on" id="page-A">
+  <div class="readouts">
+    <div class="ro" style="--c:var(--cyan)"><div class="k">Sub-carrier</div><div class="v" id="roA-fc">–</div><div class="s" id="roA-fcs">USSB, 4 channels</div></div>
+    <div class="ro" style="--c:var(--amber)"><div class="k">Guard band</div><div class="v" id="roA-gb">–</div><div class="s">spacing − 3.1 kHz voice band</div></div>
+    <div class="ro" style="--c:var(--violet)"><div class="k">Recovered SNR</div><div class="v" id="roA-snr">–</div><div class="s" id="roA-snrth">vs original voice</div></div>
+    <div class="ro" style="--c:var(--coral)"><div class="k">Crosstalk</div><div class="v" id="roA-xt">–</div><div class="s">leak from the 3 other channels</div></div>
+    <div class="ro" style="--c:var(--pink)"><div class="k">Correlation <span style="text-transform:none">ρ</span></div><div class="v" id="roA-rho">–</div><div class="s" id="roA-rhoth">1 = identical shape</div></div>
+  </div>
+  <div class="bench">
+    <aside class="controls">
+      <div class="chd"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h3>Transmitter &amp; receiver settings</h3></div>
+      <div class="cbody">
+      <div class="sec">1 · Message</div>
+      <div class="ctl"><label class="t">Channel to receive</label>
+        <select id="a-ch"><option value="0">Channel 1 · f<sub>c</sub> = 12 kHz</option><option value="1">Channel 2</option><option value="2">Channel 3</option><option value="3">Channel 4</option></select></div>
+      <div class="ctl"><label class="t">Message sent on this channel</label>
+        <select id="a-src"><option value="voice">Our recorded voice</option><option value="tone">Test tone (1 kHz)</option><option value="melody">Melody (generated)</option><option value="custom">My own sound file…</option></select>
+        <input type="file" id="a-file" accept="audio/*,.wav,.mp3,.m4a,.ogg" hidden><div class="file" id="a-file-name"></div></div>
+      <div class="sec">2 · Multiplexer &amp; receiver filter</div>
+      <div class="ctl"><label class="t">Sub-carrier spacing <span id="a-sp-v"></span></label>
+        <input type="range" id="a-sp" min="3000" max="4000" step="100" value="4000"></div>
+      <div class="ctl"><label class="t">Receiver band-pass filter</label>
+        <select id="a-ft"><option value="ideal">Ideal mask (brick wall)</option><option value="fir">FIR, Hamming window (fir1)</option><option value="iir">IIR Butterworth (zero-phase)</option></select></div>
+      <div class="ctl" id="a-ord-box"><label class="t">Filter order <span id="a-ord-v"></span></label>
+        <input type="range" id="a-ord" min="0" max="5" step="1" value="2"></div>
+      <div class="ctl"><label class="t">Filter cut-offs</label>
+        <div class="seg" id="a-edges"><button data-v="signal" class="on">On the voice-band edges</button><button data-v="guard">Middle of guard band</button></div></div>
+      <div class="sec">3 · Channel</div>
+      <div class="ctl"><label class="check"><input type="checkbox" id="a-noise"> Add channel noise (AWGN)</label></div>
+      <div class="ctl" id="a-snr-box"><label class="t">Channel SNR <span id="a-snr-v"></span></label>
+        <input type="range" id="a-snr" min="0" max="40" step="1" value="10"></div>
+      <div class="sec">4 · Local oscillator</div>
+      <div class="ctl"><label class="t">Local-oscillator phase error <span id="a-phi-v"></span></label>
+        <input type="range" id="a-phi" min="0" max="90" step="5" value="0"></div>
+      <div class="ctl"><label class="t">Local-oscillator frequency error <span id="a-df-v"></span></label>
+        <input type="range" id="a-df" min="0" max="50" step="1" value="0"></div>
+      <div class="callout" id="a-callout"></div>
+      <div class="sec">5 · Listen</div>
+      <div class="listen">
+        <button class="btn play" id="a-play-o">▶ Original voice</button>
+        <button class="btn play" id="a-play-r">▶ Recovered voice</button>
+        <button class="btn stop" id="a-stop">■ Stop sound</button>
+      </div>
+      <button class="btn reset" id="a-reset">Reset to the report's default system</button>
+      <div class="status" id="a-status">Preparing the four voice channels…</div>
+      </div>
+    </aside>
+    <div class="scopes">
+      <div class="scope wide" style="--dot:var(--cyan)"><div class="hd"><div class="tt">What travels on the line: composite FDM spectrum</div><div class="lg" id="lgA1"></div></div><canvas id="cA1"></canvas><div class="busy" id="busyA1">computing…</div><div class="loading" id="ldA1">Preparing signals…</div></div>
+      <div class="scope wide" style="--dot:var(--violet)"><div class="hd"><div class="tt">Channel-select filter |H(f)|</div><div class="lg" id="lgA2"></div></div><canvas id="cA2"></canvas><div class="loading" id="ldA2">Preparing signals…</div></div>
+      <div class="scope" style="--dot:var(--coral)"><div class="hd"><div class="tt">Waveform: original vs recovered</div><div class="lg" id="lgA3"></div></div><canvas id="cA3"></canvas><div class="loading" id="ldA3">Preparing signals…</div></div>
+      <div class="scope" style="--dot:var(--amber)"><div class="hd"><div class="tt">Spectrum: original vs recovered</div><div class="lg" id="lgA4"></div></div><canvas id="cA4"></canvas><div class="loading" id="ldA4">Preparing signals…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART B ============================== -->
+<section class="page" id="page-B">
+  <div class="readouts">
+    <div class="ro" style="--c:var(--cyan)"><div class="k">Carson bandwidth</div><div class="v">256 kHz</div><div class="s">2(Δf + W) = 2(75 + 53) kHz</div></div>
+    <div class="ro" style="--c:var(--amber)"><div class="k">Channel CNR</div><div class="v" id="roB-cnr">–</div><div class="s">carrier-to-noise in B<sub>T</sub></div></div>
+    <div class="ro" style="--c:var(--violet)"><div class="k">Mono (L+R) SNR</div><div class="v" id="roB-mono">–</div><div class="s" id="roB-monoth">theory –</div></div>
+    <div class="ro" style="--c:var(--coral)"><div class="k">Stereo (L, R) SNR</div><div class="v" id="roB-st">–</div><div class="s" id="roB-stth">theory –</div></div>
+    <div class="ro" style="--c:var(--pink)"><div class="k">Stereo separation</div><div class="v" id="roB-sep">–</div><div class="s">theory, 38 kHz phase error</div></div>
+  </div>
+  <div class="bench">
+    <aside class="controls">
+      <div class="chd"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h3>Broadcast &amp; receiver settings</h3></div>
+      <div class="cbody">
+      <div class="sec">1 · Audio source</div>
+      <div class="ctl"><select id="b-src"><option value="song">Our stereo song</option><option value="tones">Stereo test tones (L 1 kHz, R 3 kHz)</option><option value="melody">Melody (L) + bass line (R)</option><option value="custom">My own song file…</option></select>
+        <input type="file" id="b-file" accept="audio/*,.wav,.mp3,.m4a,.ogg" hidden><div class="file" id="b-file-name"></div></div>
+      <div class="sec">2 · Channel &amp; receiver</div>
+      <div class="ctl"><label class="t">Channel CNR <span id="b-cnr-v"></span></label>
+        <input type="range" id="b-cnr" min="0" max="35" step="0.5" value="25"></div>
+      <div class="ctl"><label class="check"><input type="checkbox" id="b-emph" checked> Pre-/de-emphasis (τ = 75 µs)</label></div>
+      <div class="ctl"><label class="t">38 kHz carrier phase error <span id="b-phi-v"></span></label>
+        <input type="range" id="b-phi" min="0" max="30" step="1" value="0"></div>
+      <div class="ctl"><label class="t">Listen to the output as</label>
+        <div class="seg" id="b-out"><button data-v="stereo" class="on">Stereo (L, R)</button><button data-v="mono">Mono (L+R)</button></div></div>
+      <div class="callout" id="b-callout"></div>
+      <div class="sec">3 · Listen</div>
+      <div class="listen">
+        <button class="btn play" id="b-play-o">▶ Original song</button>
+        <button class="btn play" id="b-play-r">▶ Received song</button>
+        <button class="btn stop" id="b-stop">■ Stop sound</button>
+      </div>
+      <button class="btn reset" id="b-reset">Reset (CNR 25 dB, emphasis on)</button>
+      <div class="status" id="b-status">Preparing the FM stereo chain…</div>
+      </div>
+    </aside>
+    <div class="scopes">
+      <div class="scope" style="--dot:var(--cyan)"><div class="hd"><div class="tt"><span>Stereo multiplex spectrum x<sub>b</sub>(t)</span></div><div class="lg" id="lgB1"></div></div><canvas id="cB1"></canvas><div class="busy" id="busyB1">computing…</div><div class="loading" id="ldB1">Preparing signals…</div></div>
+      <div class="scope" style="--dot:var(--violet)"><div class="hd"><div class="tt">Discriminator noise: the f² law</div><div class="lg" id="lgB2"></div></div><canvas id="cB2"></canvas><div class="loading" id="ldB2">Preparing signals…</div></div>
+      <div class="scope" style="--dot:var(--coral)"><div class="hd"><div class="tt">Left channel: original vs received</div><div class="lg" id="lgB3"></div></div><canvas id="cB3"></canvas><div class="loading" id="ldB3">Preparing signals…</div></div>
+      <div class="scope" style="--dot:var(--amber)"><div class="hd"><div class="tt">Left channel spectrum</div><div class="lg" id="lgB4"></div></div><canvas id="cB4"></canvas><div class="loading" id="ldB4">Preparing signals…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GALLERY ============================== -->
+<section class="page" id="page-G">
+  <div class="gallery">
+    <div class="gcard">
+      <div class="gnav"><select id="g-part"><option value="0">Part A</option><option value="1">Part B</option></select>
+        <select id="g-fig" style="flex:4"></select><button class="btn" id="g-prev">‹ Prev</button><button class="btn" id="g-next">Next ›</button></div>
+      <div class="gimg"><img id="g-img" alt="figure from the report"></div>
+      <div class="obs" id="g-obs"></div>
+    </div>
+    <div class="gcard">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:19px;color:var(--indigo)">🎧 Listening test</h2><a class="btn" href="Report.pdf" target="_blank" style="text-decoration:none">Open report (PDF)</a></div>
+      <audio id="g-player" controls></audio>
+      <div id="g-sounds"></div>
+      <div class="heard" id="g-heard"><b>What we heard:</b><br>Choose a sound to read the observation from the report.</div>
+    </div>
+  </div>
+</section>
+<footer>Analog Communications · Final Project · Supervised by Dr. Said El-Khamy · Dina Ibrahim (2304144) · Lena Tarek (2304005) · Salma Hady (2304046) · Mariam Ahmed (2304242)</footer>
+<div class="tip" id="tip"></div>
+<div class="zoom" id="zoom"><img id="zoomimg" alt="figure"></div>
+
+<script type="text/plain" id="engine-src">
+// Radix-2 complex FFT (in place) with cached tables. Used by the lab engine.
+const FFT_CACHE = {};
+function fftTables(n) {
+  if (FFT_CACHE[n]) return FFT_CACHE[n];
+  const rev = new Uint32Array(n), bits = Math.log2(n);
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
+  for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = Math.sin(2 * Math.PI * i / n); }
+  return (FFT_CACHE[n] = { rev, cos, sin });
+}
+// inverse=false: X[k] = sum x[n] e^{-j2pi kn/N};  inverse=true: x[n] = (1/N) sum X[k] e^{+j...}
+function fft(re, im, inverse) {
+  const n = re.length, { rev, cos, sin } = fftTables(n);
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  const sg = inverse ? 1 : -1;
+  for (let size = 2; size <= n; size <<= 1) {
+    const half = size >> 1, step = n / size;
+    for (let st = 0; st < n; st += size) {
+      for (let k = 0, t = 0; k < half; k++, t += step) {
+        const wr = cos[t], wi = sg * sin[t], a = st + k, b = a + half;
+        const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+  if (inverse) { const s = 1 / n; for (let i = 0; i < n; i++) { re[i] *= s; im[i] *= s; } }
+}
+if (typeof module !== 'undefined') module.exports = { fft };
+
+// ============================================================================
+//  Analog Communications Lab - simulation engine (runs in a Web Worker)
+//  Part A: 4-channel USSB / FDM voice system   (fs = 64 kHz, 4.1 s of speech)
+//  Part B: FM stereo broadcast chain           (complex baseband, fs = 256 kHz
+//          = Carson bandwidth, 4.1 s of the stereo song)
+//  Same algorithms as PartA.m / PartB.m, written in JavaScript so that every
+//  slider change is recomputed in well under a second.
+// ============================================================================
+/* global fft */
+const TAU = 2 * Math.PI;
+
+function decode16(b64) {
+  const bin = atob(b64), n = bin.length >> 1, out = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+    if (v >= 32768) v -= 65536;
+    out[i] = v / 32768;
+  }
+  return out;
+}
+let spare = null;                           // Gaussian random numbers (Box-Muller)
+function randn() {
+  if (spare !== null) { const s = spare; spare = null; return s; }
+  let u = 0; while (u === 0) u = Math.random();
+  const r = Math.sqrt(-2 * Math.log(u)), t = TAU * Math.random();
+  spare = r * Math.sin(t); return r * Math.cos(t);
+}
+const binHz = (i, N, fs) => (i <= N / 2 ? i : i - N) * fs / N;
+const sumsq = (a, i0 = 0, i1 = a.length) => { let s = 0; for (let i = i0; i < i1; i++) s += a[i] * a[i]; return s; };
+const db = x => 10 * Math.log10(Math.max(x, 1e-30));
+
+// one-sided power spectrum of a spectrum array (re, im), averaged into bins
+function binPower(re, im, N, fs, fMax, nb, scale) {
+  const out = new Float64Array(nb), cnt = new Float64Array(nb), df = fMax / nb;
+  const kmax = Math.min(N / 2, Math.floor(fMax * N / fs));
+  for (let k = 1; k < kmax; k++) {
+    const b = Math.min(nb - 1, Math.floor(k * fs / N / df));
+    out[b] += re[k] * re[k] + im[k] * im[k]; cnt[b]++;
+  }
+  for (let b = 0; b < nb; b++) out[b] = cnt[b] ? out[b] / cnt[b] * scale : 0;
+  return out;
+}
+// split the FFT of (a + j b) into the spectra of the two real signals a and b
+function splitPacked(re, im, N) {
+  const ar = new Float64Array(N), ai = new Float64Array(N), br = new Float64Array(N), bi = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    const j = (N - k) % N;
+    ar[k] = (re[k] + re[j]) / 2; ai[k] = (im[k] - im[j]) / 2;
+    br[k] = (im[k] + im[j]) / 2; bi[k] = (re[j] - re[k]) / 2;
+  }
+  return [ar, ai, br, bi];
+}
+function loudestWindow(x, len) {
+  let best = 0, b0 = 0, s = 0;
+  for (let i = 0; i < len; i++) s += x[i] * x[i];
+  best = s;
+  for (let i = len; i < x.length; i++) {
+    s += x[i] * x[i] - x[i - len] * x[i - len];
+    if (s > best) { best = s; b0 = i - len + 1; }
+  }
+  return b0;
+}
+const toF32 = (a, i0, i1) => Float32Array.from(a.subarray ? a.subarray(i0, i1) : a.slice(i0, i1));
+
+// ============================== PART A =====================================
+const A = { fs: 64000, N: 1 << 18, fLow: 300, fHigh: 3400, B: 3100, filt: {} };
+
+function initA(voices, fsV) {
+  A.fsV = fsV; A.NV = A.N * fsV / A.fs;
+  A.voice = voices.map(decode16);
+  A.zr = []; A.zi = []; A.Pm = []; A.win = [];
+  A.voice.forEach((v, k) => loadChannelA(k, v));
+}
+
+// message of channel k (any signal at 8 kHz): band-limit 300-3400 Hz, analytic, 64 kHz
+function loadChannelA(k, v8) {
+  const N = A.N, NV = A.NV, up = A.fs / A.fsV;
+  {
+    const re = new Float64Array(NV), im = new Float64Array(NV);
+    re.set(v8.subarray ? v8.subarray(0, NV) : v8.slice(0, NV));
+    fft(re, im, false);
+    for (let i = 0; i < NV; i++) { const f = Math.abs(binHz(i, NV, A.fsV)); if (f < A.fLow || f > A.fHigh) { re[i] = 0; im[i] = 0; } }
+    // analytic signal m + j*mh at 64 kHz: keep positive frequencies only (x2)
+    const zr = new Float64Array(N), zi = new Float64Array(N);
+    zr[0] = re[0] * up;
+    for (let k = 1; k < NV / 2; k++) { zr[k] = 2 * re[k] * up; zi[k] = 2 * im[k] * up; }
+    fft(zr, zi, true);
+    let pk = 0; for (let n = 0; n < N; n++) pk = Math.max(pk, Math.abs(zr[n]));
+    pk = pk || 1;
+    for (let n = 0; n < N; n++) { zr[n] /= pk; zi[n] /= pk; }        // peak = 1
+    A.zr[k] = zr; A.zi[k] = zi;
+    A.Pm[k] = sumsq(zr) / N;
+    A.win[k] = loudestWindow(zr, Math.round(0.04 * A.fs));
+  }
+}
+
+// built-in test messages (generated here, nothing copied)
+const MELODY = [[523.25, 1], [659.25, 1], [783.99, 1], [1046.5, 2], [880, 1], [783.99, 1], [659.25, 2],
+                [698.46, 1], [880, 1], [1046.5, 1], [1174.66, 2], [1046.5, 1], [783.99, 1], [1046.5, 3]];
+function synthMelody(fs, n, transpose = 1, gain = 0.8) {
+  const x = new Float64Array(n), beat = 0.2 * fs; let pos = 0, i = 0;
+  while (pos < n) {
+    const [f0, len] = MELODY[i % MELODY.length], L = Math.round(len * beat), f = f0 * transpose;
+    for (let j = 0; j < L && pos + j < n; j++) {
+      const t = j / fs, env = Math.min(1, j / (0.01 * fs)) * Math.exp(-3 * j / L);
+      x[pos + j] = gain * env * (Math.sin(TAU * f * t) + 0.45 * Math.sin(TAU * 2 * f * t) + 0.2 * Math.sin(TAU * 3 * f * t));
+    }
+    pos += L; i++;
+  }
+  return x;
+}
+function tone(fs, n, f, gain) { const x = new Float64Array(n); for (let i = 0; i < n; i++) x[i] = gain * Math.sin(TAU * f * i / fs); return x; }
+function sourceA(k, kind, data) {
+  const NV = A.NV;
+  const v = kind === 'voice' ? A.voice[k] : kind === 'tone' ? tone(A.fsV, NV, 1000, 1)
+          : kind === 'melody' ? synthMelody(A.fsV, NV) : Float64Array.from(data);
+  loadChannelA(k, v);
+}
+
+// zero-phase receiver band-pass response (real, even in f)
+function filterA(type, order, f1, f2) {
+  const key = [type, order, f1, f2].join('|');
+  if (A.filt[key]) return A.filt[key];
+  const N = A.N, fs = A.fs, H = new Float64Array(N);
+  if (type === 'ideal') {
+    for (let i = 0; i < N; i++) { const f = Math.abs(binHz(i, N, fs)); H[i] = (f >= f1 && f <= f2) ? 1 : 0; }
+  } else if (type === 'fir') {             // fir1: window method, Hamming, unit gain at band centre
+    const D = order / 2, w1 = 2 * f1 / fs, w2 = 2 * f2 / fs;
+    const sinc = x => (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let n = 0; n <= order; n++) {
+      const t = n - D, h = (w2 * sinc(w2 * t) - w1 * sinc(w1 * t)) * (0.54 - 0.46 * Math.cos(TAU * n / order));
+      re[(t + N) % N] = h;                 // centred taps -> zero-phase response
+    }
+    fft(re, im, false);
+    const kc = Math.round((f1 + f2) / 2 * N / fs), g = re[kc];
+    for (let i = 0; i < N; i++) H[i] = re[i] / g;
+  } else {                                 // Butterworth band-pass, filtfilt -> |H|^2
+    const T1 = Math.tan(Math.PI * f1 / fs), T2 = Math.tan(Math.PI * f2 / fs);
+    for (let i = 0; i < N; i++) {
+      const T = Math.tan(Math.PI * Math.abs(binHz(i, N, fs)) / fs);
+      if (T === 0) { H[i] = 0; continue; }
+      const Om = (T * T - T1 * T2) / (T * (T2 - T1));
+      H[i] = 1 / (1 + Math.pow(Math.abs(Om), 2 * order));
+    }
+  }
+  const keys = Object.keys(A.filt); if (keys.length > 12) delete A.filt[keys[0]];
+  return (A.filt[key] = H);
+}
+
+// BPF -> multiply by local carrier -> ideal LPF (3.4 kHz) x2. Works on a complex
+// input (two real signals at once, all blocks are real and linear).
+function receiveA(re, im, H, fLO, phi) {
+  const N = A.N, fs = A.fs;
+  fft(re, im, false);
+  for (let i = 0; i < N; i++) { re[i] *= H[i]; im[i] *= H[i]; }
+  fft(re, im, true);
+  const w = TAU * fLO / fs;
+  for (let n = 0; n < N; n++) { const c = Math.cos(w * n + phi); re[n] *= c; im[n] *= c; }
+  fft(re, im, false);
+  const kc = Math.floor(A.fHigh * N / fs);
+  for (let i = 0; i < N; i++) {
+    const k = i <= N / 2 ? i : N - i;
+    if (k > kc) { re[i] = 0; im[i] = 0; } else { re[i] *= 2; im[i] *= 2; }
+  }
+  fft(re, im, true);
+}
+
+function updateA(p) {
+  const N = A.N, fs = A.fs, k = p.channel;
+  const fcs = [0, 1, 2, 3].map(i => 12000 + i * p.spacing);
+  const guard = Math.max(p.spacing - A.B, 0);
+  const widen = (p.ftype !== 'ideal' && p.edges === 'guard') ? guard / 2 : 0;
+  const f1 = fcs[k] + A.fLow - widen, f2 = fcs[k] + A.fHigh + widen;
+  // ---- transmitter: USSB of every voice on its sub-carrier ----
+  const d = new Float64Array(N), o = new Float64Array(N);
+  for (let i = 0; i < 4; i++) {
+    const zr = A.zr[i], zi = A.zi[i], w = TAU * fcs[i] / fs, dst = i === k ? d : o;
+    for (let n = 0; n < N; n++) dst[n] += zr[n] * Math.cos(w * n) - zi[n] * Math.sin(w * n);
+  }
+  let Ps = 0; for (let n = 0; n < N; n++) { const s = d[n] + o[n]; Ps += s * s; } Ps /= N;
+  // ---- channel: AWGN; SNR defined on the composite, noise PSD as at fs = 96 kHz ----
+  const noisy = p.snr !== null;
+  const sig2_96 = noisy ? Ps / Math.pow(10, p.snr / 10) : 0, sig = Math.sqrt(sig2_96 * (32000 / 48000));
+  const nz = new Float64Array(N); if (noisy) for (let n = 0; n < N; n++) nz[n] = sig * randn();
+  // composite spectrum (for the plot)
+  const cr = new Float64Array(N), ci = new Float64Array(N);
+  for (let n = 0; n < N; n++) cr[n] = d[n] + o[n] + nz[n];
+  fft(cr, ci, false);
+  const compP = binPower(cr, ci, N, fs, 32000, 640, 2 / (fs * N));
+  // ---- receiver of channel k ----
+  const H = filterA(p.ftype, p.order, f1, f2);
+  const fLO = fcs[k] + p.df, phi = p.phi * Math.PI / 180;
+  const yd = d, yo = o;                                    // reused in place
+  receiveA(yd, yo, H, fLO, phi);
+  const yn = nz, tmp = new Float64Array(N);
+  if (noisy) receiveA(yn, tmp, H, fLO, phi);
+  const m = A.zr[k], y = new Float64Array(N);
+  for (let n = 0; n < N; n++) y[n] = yd[n] + yo[n] + yn[n];
+  // ---- measurements ----
+  let e2 = 0, sm = 0, sy = 0; for (let n = 0; n < N; n++) { const e = y[n] - m[n]; e2 += e * e; sm += m[n]; sy += y[n]; }
+  sm /= N; sy /= N;
+  let cxy = 0, cxx = 0, cyy = 0;
+  for (let n = 0; n < N; n++) { const a = m[n] - sm, b = y[n] - sy; cxy += a * b; cxx += a * a; cyy += b * b; }
+  const snr = db(sumsq(m) / Math.max(e2, 1e-300));
+  const xt = Math.max(db(sumsq(yo) / Math.max(sumsq(yd), 1e-300)), -150);
+  let Pu = 0; { const zr = A.zr[k], zi = A.zi[k]; for (let n = 0; n < N; n++) Pu += (zr[n] * zr[n] + zi[n] * zi[n]) / 2; Pu /= N; }
+  const snrTh = noisy ? db(Pu / (sig2_96 * A.B / 48000)) : null;
+  // ---- spectra of original and recovered (one packed FFT) ----
+  const pr = Float64Array.from(m), pi = Float64Array.from(y);
+  fft(pr, pi, false);
+  const [mr, mi, yr, yi] = splitPacked(pr, pi, N);
+  const sc = 2 / (fs * N);
+  const specM = binPower(mr, mi, N, fs, 4500, 360, sc), specY = binPower(yr, yi, N, fs, 4500, 360, sc);
+  // filter response in dB on the composite-spectrum bins
+  const filtDb = new Float64Array(640);
+  for (let b = 0; b < 640; b++) filtDb[b] = 20 * Math.log10(Math.max(Math.abs(H[Math.round((b + 0.5) * 50 * N / fs)]), 1e-6));
+  const w0 = A.win[k], wl = Math.round(0.04 * fs);
+  let peakY = 0; for (let n = 0; n < N; n++) peakY = Math.max(peakY, Math.abs(y[n]));
+  return {
+    part: 'A', fcs, f1, f2, guard, snr, xt, rho: cxy / Math.sqrt(cxx * cyy), snrTh,
+    compP, filtDb, specM, specY,
+    waveT0: w0 / fs, waveM: toF32(m, w0, w0 + wl), waveY: toF32(y, w0, w0 + wl),
+    audioM: Float32Array.from(m), audioY: Float32Array.from(y, v => v / Math.max(peakY, 1e-9) * 0.9), fs
+  };
+}
+
+// ============================== PART B =====================================
+const Bp = { fsA: 32000, NA: 1 << 17, fsB: 256000, NB: 1 << 20, kf: 75e3, Ap: 0.1, W: 15e3,
+             fp: 19e3, fsc: 38e3, tau: 75e-6, BT: 256e3, trim: 3200 };
+Bp.up = Bp.fsB / Bp.fsA; Bp.f0 = 1 / (TAU * Bp.tau);
+
+// real LTI filter in the frequency domain on a complex pair (L + jR)
+function emphasisPair(L, R, type) {
+  const { NA, fsA, f0 } = Bp, re = Float64Array.from(L), im = Float64Array.from(R);
+  fft(re, im, false);
+  for (let i = 0; i < NA; i++) {
+    const x = binHz(i, NA, fsA) / f0;                       // H = 1 + j f/f0  (or its inverse)
+    let hr = 1, hi = x;
+    if (type === 'de') { const d = 1 + x * x; hr = 1 / d; hi = -x / d; }
+    const a = re[i], b = im[i]; re[i] = a * hr - b * hi; im[i] = a * hi + b * hr;
+  }
+  fft(re, im, true);
+  return [re, im];
+}
+
+function initB(Lb64, Rb64) { Bp.song = [decode16(Lb64), decode16(Rb64)]; setupB(Bp.song[0], Bp.song[1]); }
+function sourceB(kind, dL, dR) {
+  const { NA, fsA } = Bp;
+  if (kind === 'song') return setupB(Bp.song[0], Bp.song[1]);
+  if (kind === 'tones') return setupB(tone(fsA, NA, 1000, 0.6), tone(fsA, NA, 3000, 0.6));
+  if (kind === 'melody') return setupB(synthMelody(fsA, NA, 1, 0.6), synthMelody(fsA, NA, 0.5, 0.6));
+  setupB(Float64Array.from(dL), Float64Array.from(dR));
+}
+function setupB(L0, R0) {
+  const { NA, NB, up, fsB, Ap } = Bp;
+  // band-limit L and R to 15 kHz (ideal low-pass) and normalise the peak to 1
+  let [L, R] = (() => { const re = new Float64Array(NA), im = new Float64Array(NA);
+    re.set(L0.subarray(0, NA)); im.set(R0.subarray(0, NA)); fft(re, im, false);
+    for (let i = 0; i < NA; i++) if (Math.abs(binHz(i, NA, Bp.fsA)) > Bp.W) { re[i] = 0; im[i] = 0; }
+    fft(re, im, true); return [re, im]; })();
+  let g = 0; for (let i = 0; i < NA; i++) g = Math.max(g, Math.abs(L[i]), Math.abs(R[i]));
+  g = g || 1; L = L.map(v => v / g); R = R.map(v => v / g);
+  Bp.L = L; Bp.R = R;
+  Bp.winL = loudestWindow(L.subarray(Bp.trim, NA - Bp.trim), Math.round(0.02 * Bp.fsA)) + Bp.trim;
+  const pilot = new Float64Array(NB), c38 = new Float64Array(NB);
+  for (let n = 0; n < NB; n++) { pilot[n] = Math.cos(TAU * Bp.fp * n / fsB); c38[n] = Math.cos(TAU * Bp.fsc * n / fsB); }
+  const mpx = [];
+  for (const e of [0, 1]) {
+    const [Le, Re] = e ? emphasisPair(L, R, 'pre') : [L, R];
+    const re = new Float64Array(NA), im = new Float64Array(NA);
+    for (let i = 0; i < NA; i++) { re[i] = Le[i] + Re[i]; im[i] = Le[i] - Re[i]; }
+    fft(re, im, false);                                     // spectrum of S + jD
+    const zr = new Float64Array(NB), zi = new Float64Array(NB);
+    for (let i = 0; i < NA; i++) {
+      if (i === NA / 2) continue;
+      const j = i < NA / 2 ? i : i + NB - NA;
+      zr[j] = re[i] * up; zi[j] = im[i] * up;
+    }
+    fft(zr, zi, true);                                      // S = zr, D = zi at 256 kHz
+    const x = new Float64Array(NB);
+    for (let n = 0; n < NB; n++) x[n] = zr[n] + zi[n] * c38[n];
+    mpx.push(x);
+  }
+  let pk0 = 0, pk1 = 0;
+  for (let n = 0; n < NB; n++) { pk0 = Math.max(pk0, Math.abs(mpx[0][n])); pk1 = Math.max(pk1, Math.abs(mpx[1][n])); }
+  Bp.a = (1 - Ap) / Math.max(pk0, pk1);
+  Bp.emphPenalty = 20 * Math.log10(((1 - Ap) / pk0) / Bp.a);
+  Bp.chain = [0, 1].map(e => {
+    const xb = new Float64Array(NB), ph = new Float64Array(NB);
+    let acc = 0;
+    for (let n = 0; n < NB; n++) {
+      xb[n] = Bp.a * mpx[e][n] + Ap * pilot[n];
+      acc += TAU * Bp.kf * xb[n] / fsB;                     // rectangular-rule integrator
+      ph[n] = acc;
+    }
+    const re = Float64Array.from(xb), im = new Float64Array(NB);
+    fft(re, im, false);
+    const kLow = Math.ceil(20000 * NB / fsB);               // keep only the low bins
+    const lowR = new Float64Array(2 * kLow + 1), lowI = new Float64Array(2 * kLow + 1);
+    for (let k = -kLow; k <= kLow; k++) { const i = (k + NB) % NB; lowR[k + kLow] = re[i]; lowI[k + kLow] = im[i]; }
+    const mpxP = binPower(re, im, NB, fsB, 60000, 600, 2 / (fsB * NB));
+    let peak = 0; for (let n = 0; n < NB; n++) peak = Math.max(peak, Math.abs(xb[n]));
+    return { xb, ph, lowR, lowI, kLow, mpxP, peak };
+  });
+  mpx.length = 0;
+  // noise-free outputs of both chains (reference for the noise measurement)
+  for (const e of [0, 1]) Bp.chain[e].out0 = decodeB(e, null, 0);
+  // theory constants (as in PartB.m)
+  const nI = 20001; let i1 = 0, i2 = 0, g1 = 0, g2 = 0;
+  for (let i = 0; i < nI; i++) {
+    const f = -Bp.W + 2 * Bp.W * i / (nI - 1), hd = 1 / (1 + (f / Bp.f0) ** 2), w = (i === 0 || i === nI - 1) ? 0.5 : 1;
+    const gst = f * f + (f - Bp.fsc) ** 2 + (f + Bp.fsc) ** 2;
+    i1 += w * f * f; i2 += w * f * f * hd; g1 += w * gst; g2 += w * gst * hd;
+  }
+  const dfI = 2 * Bp.W / (nI - 1);
+  Bp.I = i1 / i2; Bp.Ist = g1 / g2; Bp.intF2 = i1 * dfI; Bp.intG = g1 * dfI;
+  const o0 = Bp.chain[0].out0, t = Bp.trim;
+  Bp.PS0 = sumsq(o0.S, t, NA - t) / (NA - 2 * t);
+  Bp.PLR0 = (sumsq(o0.L, t, NA - t) + sumsq(o0.R, t, NA - t)) / (2 * (NA - 2 * t));
+}
+
+// discriminator output v = xb + nv  ->  stereo decoder (pilot x2, matrix, de-emphasis)
+// nv: discriminator noise (or null when noise-free); phi38: carrier phase error (rad)
+function decodeB(e, nv, phi38) {
+  const { NA, NB, fsB, up } = Bp, C = Bp.chain[e], xb = C.xb, kLow = C.kLow;
+  // spectrum of v in the low band = spectrum of xb (cached) + spectrum of the noise
+  let Nr = null, Ni = null;
+  if (nv) { Nr = Float64Array.from(nv); Ni = new Float64Array(NB); fft(Nr, Ni, false); }
+  const Vlow = k => { const i = (k + NB) % NB, j = k + kLow;
+    return nv ? [C.lowR[j] + Nr[i], C.lowI[j] + Ni[i]] : [C.lowR[j], C.lowI[j]]; };
+  // 1) pilot: narrow band-pass around 19 kHz, analytic -> unit amplitude -> squared = 38 kHz
+  const pr = new Float64Array(NB), pim = new Float64Array(NB);
+  const kp1 = Math.floor((Bp.fp - 200) * NB / fsB), kp2 = Math.ceil((Bp.fp + 200) * NB / fsB);
+  for (let k = kp1; k <= kp2; k++) { const [a, b] = Vlow(k); pr[k] = 2 * a; pim[k] = 2 * b; }
+  fft(pr, pim, true);
+  const cr = Math.cos(phi38), ci = Math.sin(phi38);
+  // 2) v * c38 (v = xb + nv), FFT for the L-R band
+  const qr = new Float64Array(NB), qi = new Float64Array(NB);
+  for (let n = 0; n < NB; n++) {
+    const a = pr[n], b = pim[n], m2 = a * a + b * b || 1e-30;
+    const zr = (a * a - b * b) / m2, zi = 2 * a * b / m2;      // (zp/|zp|)^2
+    qr[n] = (xb[n] + (nv ? nv[n] : 0)) * (zr * cr - zi * ci);
+  }
+  fft(qr, qi, false);
+  // 3) LPF 15 kHz + back to 32 kHz for S and D at once (S + jD), divide by a
+  const kc = Math.floor(Bp.W * NB / fsB), zr = new Float64Array(NA), zi = new Float64Array(NA), s = 1 / (up * Bp.a);
+  for (let k = -kc; k <= kc; k++) {
+    const [sr, si] = Vlow(k), i = (k + NB) % NB, dr = 2 * qr[i], di = 2 * qi[i], j = (k + NA) % NA;
+    zr[j] = (sr - di) * s; zi[j] = (si + dr) * s;            // S + j D
+  }
+  fft(zr, zi, true);
+  let L = new Float64Array(NA), R = new Float64Array(NA);
+  for (let n = 0; n < NA; n++) { L[n] = (zr[n] + zi[n]) / 2; R[n] = (zr[n] - zi[n]) / 2; }
+  if (e) [L, R] = emphasisPair(L, R, 'de');
+  const S = new Float64Array(NA); for (let n = 0; n < NA; n++) S[n] = L[n] + R[n];
+  return { L, R, S, Nr, Ni };
+}
+
+function updateB(p) {
+  const { NA, NB, fsB, trim } = Bp, e = p.emph ? 1 : 0, C = Bp.chain[e];
+  const cnr = Math.pow(10, p.cnr / 10), sq = Math.sqrt(1 / (2 * cnr));   // complex noise, CNR = 1/var
+  // channel + limiter/discriminator on the complex envelope: v = d(angle)/dt / (2 pi kf)
+  const nv = new Float64Array(NB), K = fsB / (TAU * Bp.kf);
+  let pr = Math.cos(C.ph[0]) + sq * randn(), pi = Math.sin(C.ph[0]) + sq * randn();
+  for (let n = 1; n < NB; n++) {
+    const r = Math.cos(C.ph[n]) + sq * randn(), i = Math.sin(C.ph[n]) + sq * randn();
+    nv[n] = Math.atan2(i * pr - r * pi, r * pr + i * pi) * K - C.xb[n];
+    pr = r; pi = i;
+  }
+  nv[0] = nv[1];
+  const out = decodeB(e, nv, p.phi38 * Math.PI / 180), o0 = C.out0;
+  const seg = (a, b) => { let s = 0; for (let n = trim; n < NA - trim; n++) { const d = a[n] - b[n]; s += d * d; } return s; };
+  const snrMono = db(sumsq(o0.S, trim, NA - trim) / seg(out.S, o0.S));
+  const snrSt = db((sumsq(o0.L, trim, NA - trim) + sumsq(o0.R, trim, NA - trim)) / (seg(out.L, o0.L) + seg(out.R, o0.R)));
+  // theory above threshold
+  const N0 = 0.5 / (Bp.BT * cnr), Kth = N0 / (Bp.kf ** 2 * Bp.a ** 2);
+  const thMono = db(Bp.PS0 / (Kth * Bp.intF2)) + (e ? db(Bp.I) : 0);
+  const thSt = db(Bp.PLR0 / (Kth / 4 * Bp.intG)) + (e ? db(Bp.Ist) : 0);
+  const sep = p.phi38 === 0 ? Infinity : 20 * Math.log10((1 + Math.cos(p.phi38 * Math.PI / 180)) / (1 - Math.cos(p.phi38 * Math.PI / 180)));
+  // noise PSD after the discriminator (one-sided, V^2/Hz) + theory 2 N0 f^2 / kf^2
+  const noiseP = binPower(out.Nr, out.Ni, NB, fsB, 128000, 256, 2 / (fsB * NB));
+  // output spectra: original L vs recovered L
+  const ar = Float64Array.from(Bp.L), ai = Float64Array.from(out.L);
+  fft(ar, ai, false);
+  const [lr, li, rr, ri] = splitPacked(ar, ai, NA), sc = 2 / (Bp.fsA * NA);
+  const w0 = Bp.winL, wl = Math.round(0.02 * Bp.fsA);
+  let pk = 0; for (let n = 0; n < NA; n++) pk = Math.max(pk, Math.abs(out.L[n]), Math.abs(out.R[n]));
+  const g = 0.9 / Math.max(pk, 1e-9);
+  return {
+    part: 'B', snrMono, snrSt, thMono, thSt, sep, N0, emphPenalty: Bp.emphPenalty, I: Bp.I, Ist: Bp.Ist,
+    peak: C.peak, mpxP: C.mpxP, noiseP,
+    specL: binPower(lr, li, NA, Bp.fsA, 16000, 320, sc), specR: binPower(rr, ri, NA, Bp.fsA, 16000, 320, sc),
+    waveT0: w0 / Bp.fsA, waveL: toF32(Bp.L, w0, w0 + wl), waveRec: toF32(out.L, w0, w0 + wl),
+    audioL: Float32Array.from(out.L, v => v * g), audioR: Float32Array.from(out.R, v => v * g), fs: Bp.fsA
+  };
+}
+
+// ============================== messaging ==================================
+const ready = { A: false, B: false };
+let pending = {};
+self.onmessage = ev => {
+  const msg = ev.data;
+  if (msg.type === 'init') {
+    initA(msg.data.voices, msg.data.fsVoice); ready.A = true;
+    self.postMessage({ type: 'readyA' });
+    initB(msg.data.musicL, msg.data.musicR); ready.B = true;
+    self.postMessage({ type: 'readyB', origL: Float32Array.from(Bp.L, v => v * 0.9), origR: Float32Array.from(Bp.R, v => v * 0.9),
+                       fs: Bp.fsA, peak0: Bp.chain[0].peak, peak1: Bp.chain[1].peak });
+  } else if (msg.type === 'sourceA') {
+    sourceA(msg.channel, msg.kind, msg.data);
+    self.postMessage({ type: 'sourceAdone', channel: msg.channel, kind: msg.kind });
+  } else if (msg.type === 'sourceB') {
+    ready.B = false;
+    sourceB(msg.kind, msg.L, msg.R); ready.B = true;
+    self.postMessage({ type: 'readyB', origL: Float32Array.from(Bp.L, v => v * 0.9), origR: Float32Array.from(Bp.R, v => v * 0.9),
+                       fs: Bp.fsA, kind: msg.kind });
+    setTimeout(run, 0);
+  } else if (msg.type === 'update') {
+    pending[msg.part] = msg;                                  // keep only the newest request
+    setTimeout(run, 0);
+  }
+};
+function run() {
+  for (const part of ['A', 'B']) {
+    const msg = pending[part]; if (!msg || !ready[part]) continue;
+    delete pending[part];
+    const t = Date.now();
+    const r = part === 'A' ? updateA(msg.params) : updateB(msg.params);
+    r.id = msg.id; r.ms = Date.now() - t;
+    const tr = part === 'A' ? [r.audioM.buffer, r.audioY.buffer] : [r.audioL.buffer, r.audioR.buffer];
+    self.postMessage({ type: 'result', result: r }, tr);
+  }
+}
+if (typeof module !== 'undefined') module.exports = { initA, updateA, initB, updateB, sourceA, sourceB, Bp };
+
+</script>
+<script src="data.js"></script>
+<script>
+"use strict";
+const GALLERY = [{"tab": "Part A - SSB / FDM", "figures": [{"file": "A1.png", "title": "Figure 1: The four band-limited voice messages in time and frequency", "obs": "Each message is a spoken sentence with short silent gaps between the words. The spectra show that all the energy lies between 300 and 3400 Hz and nothing exists outside this band: every channel has exactly the same bandwidth B = 3.1 kHz, which is the basis for choosing the sub-carrier spacing."}, {"file": "A2.png", "title": "Figure 2: SSB spectrum, filter method vs Hilbert method", "obs": "The DSB-SC signal has two mirror-image sidebands around fc = 12 kHz and occupies 6.80 kHz. The USSB signal keeps only the part above fc and occupies 3.10 kHz (fc+0.3 to fc+3.4 kHz). The Hilbert-method and the filter-method spectra lie exactly on top of each other; the difference between the two signals is -213 dB, i.e. they are identical. Measured from the carrier, the SSB/DSB bandwidth ratio is 0.500: SSB needs half the bandwidth of DSB, as expected."}, {"file": "A3.png", "title": "Figure 3: Band-pass filter magnitude responses for the 4 channels", "obs": "The ideal masks pass exactly one channel and reject everything else. The FIR filters have a finite transition band and their stop-band is limited by the side-lobes of the Hamming window (about -53 dB). The 900 Hz guard band is what gives the real filters room to roll off between two channels."}, {"file": "A4.png", "title": "Figure 4: Spectrum and spectrogram of the composite FDM signal", "obs": "The four voices sit side by side in four separate slots (12-15.4, 16-19.4, 20-23.4 and 24-27.4 kHz) with empty guard bands between them. In the spectrogram each channel is a horizontal band that is active only while its speaker is talking, so the four conversations share the same wire at the same time without overlapping."}, {"file": "A5.png", "title": "Figure 5: Recovered vs original signals, time and frequency, for each channel", "obs": "Without noise the recovered waveform lies exactly on the original for all four channels (SNR > 100 dB, rho = 1): the receiver separates the channels perfectly. At a channel SNR of 10 dB the waveform is still very close to the original, and the spectrum shows a flat noise floor added inside the 0.3-3.4 kHz band."}, {"file": "A6.png", "title": "Figure 6: Crosstalk and SNR vs guard-band spacing and filter order", "obs": "Guard band (a, b): with ideal filters there is no crosstalk as long as the spacing is larger than the channel bandwidth (3.1 kHz). Below 3.1 kHz the spectra overlap and the crosstalk jumps, exactly as the theory predicts. With FIR filters the crosstalk is higher and grows as the spacing shrinks, because the guard band becomes narrower than the transition band of the filter and part of the neighbouring channel leaks in; the sharper FIR (order 1024) tolerates a smaller spacing than the FIR of order 256.\n\nFilter order (c, d): low-order filters let the neighbours in and attenuate the edges of the wanted band (distortion, low SNR). Increasing the order narrows the transition band, so the crosstalk falls (best -82.7 dB with FIR order 2048) and the SNR rises towards the ideal case. The IIR Butterworth filter reaches a similar crosstalk with a far lower order (4-10 instead of hundreds)."}, {"file": "A7.png", "title": "Figure 7: Recovered SNR vs channel SNR (Experiment 3)", "obs": "The measured SNR of every channel lies on the theoretical line Pu/(N0 B) within a few hundredths of a dB, which confirms that the figure of merit of SSB is 1. The recovered SNR is higher than the channel SNR because each receiver keeps only 3.1 kHz of the 48 kHz of noise (+11.9 dB), while each channel carries only about one quarter of the total power (about -6 dB)."}, {"file": "A8.png", "title": "Figure 8: Effect of local-oscillator frequency and phase error", "obs": "Phase error: the correlation follows cos(phi) exactly. At 90 degrees the output becomes the Hilbert transform of m(t): the waveform is completely different (rho = 0) but the magnitude spectrum is the same, so the speech is still intelligible.\n\nFrequency error: every spectral line is shifted by delta-f (panel c). Even 5-10 Hz makes the correlation drop to about zero because the phase error now rotates continuously, and at 50 Hz the harmonics are no longer multiples of the pitch, so the voice sounds unnatural (\"Donald Duck\" effect)."}, {"file": "A9.png", "title": "Figure 9: Basic-group variant, 12 channels at 60-108 kHz", "obs": "Twelve voice channels fill the band 60-108 kHz in 4 kHz slots, exactly like the basic group of the analog telephone hierarchy. Because the lower sideband is used, every channel lies just below its carrier."}], "sounds": [{"group": "1) Channels separated (no noise)", "file": "A_ch1_original.wav", "label": "Channel 1 - ORIGINAL", "heard": "The original band-limited voice of channel 1 (for comparison)."}, {"group": "1) Channels separated (no noise)", "file": "A_ch1_recovered.wav", "label": "Channel 1 (fc = 12 kHz) - recovered", "heard": "Each sentence is heard clearly and completely, with no trace of the other three voices: the four channels are separated perfectly and sound the same as the originals."}, {"group": "1) Channels separated (no noise)", "file": "A_ch2_recovered.wav", "label": "Channel 2 (fc = 16 kHz) - recovered", "heard": "Each sentence is heard clearly and completely, with no trace of the other three voices: the four channels are separated perfectly and sound the same as the originals."}, {"group": "1) Channels separated (no noise)", "file": "A_ch3_recovered.wav", "label": "Channel 3 (fc = 20 kHz) - recovered", "heard": "Each sentence is heard clearly and completely, with no trace of the other three voices: the four channels are separated perfectly and sound the same as the originals."}, {"group": "1) Channels separated (no noise)", "file": "A_ch4_recovered.wav", "label": "Channel 4 (fc = 24 kHz) - recovered", "heard": "Each sentence is heard clearly and completely, with no trace of the other three voices: the four channels are separated perfectly and sound the same as the originals."}, {"group": "2) Channel noise (AWGN)", "file": "A_ch1_SNR30dB.wav", "label": "Channel 1 - channel SNR = 30 dB", "heard": "Recovered channel 1 with a channel SNR of 30 dB: only a faint hiss."}, {"group": "2) Channel noise (AWGN)", "file": "A_ch1_SNR20dB.wav", "label": "Channel 1 - channel SNR = 20 dB", "heard": "Recovered channel 1 with a channel SNR of 20 dB: the hiss becomes audible."}, {"group": "2) Channel noise (AWGN)", "file": "A_ch1_SNR10dB.wav", "label": "Channel 1 - channel SNR = 10 dB", "heard": "The sentence is still fully intelligible, but a constant background hiss is clearly heard during and between the words."}, {"group": "3) Crosstalk", "file": "A_ch2_crosstalk.wav", "label": "Channel 2 - spacing 3 kHz + FIR 256", "heard": "Channel 2 is still understandable, but it sounds thinner and fragments of the neighbouring voices can be heard faintly in the background (crosstalk)."}, {"group": "4) Local-oscillator errors", "file": "A_ch1_phase90.wav", "label": "Channel 1 - LO phase error 90 deg", "heard": "The words are still understood easily; only the timbre changes slightly, because the ear is not very sensitive to phase."}, {"group": "4) Local-oscillator errors", "file": "A_ch1_freq5Hz.wav", "label": "Channel 1 - LO frequency error 5 Hz", "heard": "A small frequency error of 5 Hz: the voice already sounds slightly unnatural."}, {"group": "4) Local-oscillator errors", "file": "A_ch1_freq50Hz.wav", "label": "Channel 1 - LO frequency error 50 Hz", "heard": "The voice sounds unnatural and \"robotic\" (Donald Duck effect): the pitch and the harmonics are shifted, although some words can still be recognised."}]}, {"tab": "Part B - FM Stereo", "figures": [{"file": "B1.png", "title": "Figure 1: Stereo multiplex spectrum (L+R, pilot, L-R) and FM spectrum", "obs": "(a) The multiplex shows the three expected parts: L+R from 0 to 15 kHz, the pilot line at 19 kHz, and the two sidebands of L-R around 38 kHz (23-53 kHz) with no carrier at 38 kHz (DSB-SC).\n(b) The FM signal is centred on 200 kHz and stays inside Carson's bandwidth (256 kHz). For the song the 99% bandwidth is only 61 kHz, because music rarely reaches the peak deviation: Carson's rule is a worst-case value.\n(c) For a single tone (beta = 5) the simulated spectral lines match |Jn(beta)| (maximum error 0.0007), and the 98% bandwidth is 180 kHz, exactly Carson's 2(75+15) = 180 kHz."}, {"file": "B2.png", "title": "Figure 2: PSD of the noise after the discriminator, with and without de-emphasis", "obs": "(a) The noise after the discriminator grows like f^2 and lies on the theoretical curve 2 N0 f^2 / (Ac^2 kf^2). Therefore the L-R band (23-53 kHz) receives much more noise than L+R (0-15 kHz).\n(b) Without de-emphasis the output noise keeps rising up to 15 kHz. With de-emphasis it becomes flat above f0 = 2.1 kHz, and the total noise power drops by about 13 dB, again exactly on the theoretical curve."}, {"file": "B3.png", "title": "Figure 3: Output SNR vs CNR with and without pre-/de-emphasis; threshold marked", "obs": "Above threshold the measured SNR follows the theoretical line, rising 1 dB for every 1 dB of CNR, and the pre-/de-emphasis curve is shifted up by a constant 13.20 dB (mono). (For this song pre-emphasis raised the peak of the multiplex from 0.446 V to 0.998 V, so the same scale factor was used in both chains to keep the deviation within 75 kHz.) Below about 7.5 dB of CNR the measured SNR falls quickly below the theory: this is the FM threshold, where clicks are heard. The stereo output is about 15.7 dB worse than mono because L-R travels in the noisiest part of the parabola."}, {"file": "B4.png", "title": "Figure 4: Recovered L and R vs original (time and spectrum)", "obs": "At 25 dB CNR the recovered left and right waveforms follow the originals closely and their spectra are the same over the whole audio band; only a low noise floor is added at high frequencies. The left and right channels are recovered separately, so the stereo image is preserved."}, {"file": "B5.png", "title": "Figure 5: Stereo separation (crosstalk between L and R)", "obs": "With a correct carrier the separation is 57.8 dB (L->R) and 57.8 dB (R->L), much better than the 30-40 dB of real FM receivers. A phase error in the 38 kHz carrier reduces the separation quickly (about 30 dB at 20 degrees). The separation is not infinite at 0 degrees because the cumsum integrator gives the L-R band a tiny extra gain g = 1.0026; including this g, the theory matches every simulated point."}], "sounds": [{"group": "1) Original", "file": "B_original.wav", "label": "ORIGINAL stereo song", "heard": "Clear stereo music with the instruments and the voice spread between left and right."}, {"group": "2) CNR = 15 dB (above threshold)", "file": "B_CNR15_without.wav", "label": "CNR 15 dB - WITHOUT pre/de-emphasis", "heard": "The song is clear but a continuous high-pitched hiss is heard on top of it."}, {"group": "2) CNR = 15 dB (above threshold)", "file": "B_CNR15_with.wav", "label": "CNR 15 dB - WITH pre/de-emphasis", "heard": "The hiss is much weaker; the song sounds almost like the original. This is the clearest demonstration of the 13 dB improvement."}, {"group": "3) CNR = 7.5 dB (FM threshold)", "file": "B_CNR7p5_without.wav", "label": "CNR 7.5 dB - WITHOUT pre/de-emphasis", "heard": "Strong noise and sharp \"clicks\" appear (FM threshold)."}, {"group": "3) CNR = 7.5 dB (FM threshold)", "file": "B_CNR7p5_with.wav", "label": "CNR 7.5 dB - WITH pre/de-emphasis", "heard": "De-emphasis reduces the hiss, but the clicks remain."}]}];
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { rec: css('--series-rec'), orig: css('--series-orig'), ch: [css('--ch1'), css('--ch2'), css('--ch3'), css('--ch4')],
+            grid: css('--scope-grid'), axis: css('--scope-axis'), ink: css('--scope-ink'), ink2: css('--scope-ink2'), cream: '#e8e4ff' };
+const fmt = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? '–' : v.toFixed(d);
+const fmtHz = v => Math.round(v).toLocaleString('en-US') + ' Hz';
+
+// ============================ plotting ====================================
+// cfg: { x0, dx, n | xs, series:[{name,y,color,width,dash}], xr:[a,b], yr:[a,b],
+//        xfmt, yfmt, xunit, yunit, bands:[{x0,x1,color,alpha,label}], vlines:[{x,color,dash}] }
+const plots = {};
+function plot(id, cfg) { plots[id] = cfg; draw(id); }
+function draw(id, hoverX) {
+  const cv = $(id), cfg = plots[id]; if (!cfg) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const L = 52, R = 10, T = 8, B = 30, pw = W - L - R, ph = H - T - B;
+  const [x0, x1] = cfg.xr, [y0, y1] = cfg.yr;
+  const X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + (1 - (y - y0) / (y1 - y0)) * ph;
+  cfg._geom = { L, R, T, B, pw, ph, X, x0, x1 };
+  g.font = '11px "Segoe UI", system-ui, sans-serif';
+  // bands (channel slots)
+  for (const b of cfg.bands || []) {
+    g.fillStyle = b.color; g.globalAlpha = b.alpha ?? 0.16;
+    g.fillRect(X(Math.max(b.x0, x0)), T, X(Math.min(b.x1, x1)) - X(Math.max(b.x0, x0)), ph); g.globalAlpha = 1;
+    if (b.label) { g.fillStyle = C.ink2; g.textAlign = 'center'; g.fillText(b.label, (X(b.x0) + X(b.x1)) / 2, T + 13); }
+  }
+  // grid + ticks
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.ink2;
+  const ticks = (a, b, n) => { const st = niceStep((b - a) / n), out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(+v.toFixed(10)); return out; };
+  g.textAlign = 'right';
+  for (const v of cfg.yticks || ticks(y0, y1, 4)) { const y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.fillText((cfg.yfmt || String)(v), L - 6, y + 4); }
+  g.textAlign = 'center';
+  for (const v of ticks(x0, x1, Math.max(3, Math.floor(pw / 90)))) { const x = X(v); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.fillText((cfg.xfmt || String)(v), x, T + ph + 15); }
+  g.fillStyle = C.ink2; g.textAlign = 'right'; g.fillText(cfg.xunit || '', L + pw, T + ph + 27);
+  g.save(); g.translate(11, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText(cfg.yunit || '', 0, 0); g.restore();
+  g.strokeStyle = C.axis; g.strokeRect(L + .5, T + .5, pw, ph);
+  // vertical markers
+  for (const v of cfg.vlines || []) { g.strokeStyle = v.color; g.setLineDash(v.dash || [4, 4]); g.beginPath(); g.moveTo(X(v.x), T); g.lineTo(X(v.x), T + ph); g.stroke(); g.setLineDash([]); }
+  // series
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  for (const s of cfg.series) {
+    g.strokeStyle = s.color; g.lineWidth = s.width || 2; g.setLineDash(s.dash || []); g.lineJoin = 'round';
+    g.beginPath(); const n = s.y.length;
+    for (let i = 0; i < n; i++) { const xv = cfg.xs ? cfg.xs[i] : cfg.x0v + i * cfg.dx, yv = Math.min(Math.max(s.y[i], y0 - (y1 - y0)), y1 + (y1 - y0));
+      if (i === 0) g.moveTo(X(xv), Y(yv)); else g.lineTo(X(xv), Y(yv)); }
+    g.stroke(); g.setLineDash([]);
+  }
+  g.restore();
+  // hover crosshair
+  if (hoverX !== undefined) { g.strokeStyle = 'rgba(240,245,240,.5)'; g.beginPath(); g.moveTo(X(hoverX), T); g.lineTo(X(hoverX), T + ph); g.stroke(); }
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function legend(id, items) { $(id).innerHTML = items.map(it => `<span><i class="${it.dash ? 'dash' : ''}" style="background:${it.color}"></i>${it.name}</span>`).join(''); }
+function hookHover(id) {
+  const cv = $(id), tip = $('tip');
+  cv.addEventListener('mousemove', ev => {
+    const cfg = plots[id]; if (!cfg || !cfg._geom) return;
+    const r = cv.getBoundingClientRect(), { L, pw, x0, x1 } = cfg._geom, px = ev.clientX - r.left;
+    if (px < L || px > L + pw) { tip.style.display = 'none'; draw(id); return; }
+    const xv = x0 + (px - L) / pw * (x1 - x0);
+    const idx = cfg.xs ? nearest(cfg.xs, xv) : Math.round((xv - cfg.x0v) / cfg.dx);
+    const xs = cfg.xs ? cfg.xs[idx] : cfg.x0v + idx * cfg.dx;
+    draw(id, xs);
+    let h = `<div>${(cfg.xtip || cfg.xfmt || String)(xs)} ${cfg.xunit || ''}</div>`;
+    for (const s of cfg.series) if (idx >= 0 && idx < s.y.length) h += `<div><i style="background:${s.color}"></i>${s.name}: ${(cfg.ytip || (v => v.toFixed(2)))(s.y[idx])}</div>`;
+    tip.innerHTML = h; tip.style.display = 'block';
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
+  });
+  cv.addEventListener('mouseleave', () => { tip.style.display = 'none'; draw(id); });
+}
+function nearest(arr, v) { let lo = 0, hi = arr.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m; else hi = m; } return Math.abs(arr[lo] - v) < Math.abs(arr[hi] - v) ? lo : hi; }
+const toDb = (a, floor = -200) => Array.from(a, v => v > 0 ? 10 * Math.log10(v) : floor);
+const maxOf = a => a.reduce((m, v) => Math.max(m, v), -Infinity);
+['cA1', 'cA2', 'cA3', 'cA4', 'cB1', 'cB2', 'cB3', 'cB4'].forEach(hookHover);
+new ResizeObserver(() => Object.keys(plots).forEach(id => draw(id))).observe(document.body);
+
+// ============================ audio =======================================
+let actx = null, src = null, playingBtn = null;
+function play(chs, fs, btn) {
+  stopSound();
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const buf = actx.createBuffer(chs.length, chs[0].length, fs);
+  chs.forEach((c, i) => buf.copyToChannel(c instanceof Float32Array ? c : Float32Array.from(c), i));
+  src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination);
+  src.onended = () => { if (playingBtn) playingBtn.classList.remove('on'); playingBtn = null; };
+  src.start(); playingBtn = btn; btn.classList.add('on');
+}
+function stopSound() { if (src) { try { src.stop(); } catch (e) {} src = null; } if (playingBtn) playingBtn.classList.remove('on'); playingBtn = null; }
+
+// ============================ worker ======================================
+const worker = new Worker(URL.createObjectURL(new Blob([$('engine-src').textContent], { type: 'text/javascript' })));
+let lastA = null, lastB = null, origB = null, seq = 0;
+const latest = { A: 0, B: 0 };
+worker.onmessage = ev => {
+  const m = ev.data;
+  if (m.type === 'readyA') { ['ldA1', 'ldA2', 'ldA3', 'ldA4'].forEach(i => $(i) && $(i).remove()); requestA(); }
+  else if (m.type === 'readyB') { origB = m; ['ldB1', 'ldB2', 'ldB3', 'ldB4'].forEach(i => $(i) && $(i).remove()); requestB(); }
+  else if (m.type === 'sourceAdone') { requestA(); }
+  else if (m.type === 'result') {
+    const r = m.result;
+    if (r.part === 'A') { if (r.id !== latest.A) return; lastA = r; renderA(r); $('busyA1').classList.remove('on'); $('a-status').textContent = `Recomputed 4.1 s of audio in ${r.ms} ms.`; }
+    else { if (r.id !== latest.B) return; lastB = r; renderB(r); $('busyB1').classList.remove('on'); $('b-status').textContent = `Recomputed 4.1 s of FM stereo in ${r.ms} ms.`; }
+  }
+};
+worker.postMessage({ type: 'init', data: window.LAB_DATA });
+
+// ============================ message sources =============================
+// Decode any audio file the browser understands (wav, mp3, m4a, ogg), resample it
+// to the rate the simulation needs and take n samples (leading silence skipped).
+async function readAudioFile(file, rate, nch, n) {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await actx.decodeAudioData(await file.arrayBuffer());
+  const len = Math.max(1, Math.ceil(buf.duration * rate));
+  const off = new OfflineAudioContext(nch, len, rate);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+  const r = await off.startRendering();
+  const chs = []; for (let c = 0; c < nch; c++) chs.push(r.getChannelData(c));
+  let pk = 0; for (const c of chs) for (let i = 0; i < c.length; i++) pk = Math.max(pk, Math.abs(c[i]));
+  let i0 = 0; const thr = 0.02 * pk; while (i0 < len && chs.every(c => Math.abs(c[i0]) < thr)) i0++;
+  return { chs: chs.map(c => { const o = new Float32Array(n); o.set(c.subarray(i0, i0 + n)); return o; }), dur: buf.duration };
+}
+const SRC_NAME = { voice: 'our recorded voice', tone: '1 kHz test tone', melody: 'generated melody', song: 'our stereo song', tones: 'stereo test tones', custom: 'your file' };
+const srcA = ['voice', 'voice', 'voice', 'voice'], fileA = ['', '', '', ''];
+$('a-src').onchange = e => {
+  const kind = e.target.value;
+  if (kind === 'custom') { $('a-file').value = ''; $('a-file').click(); $('a-src').value = srcA[stA.channel]; return; }
+  srcA[stA.channel] = kind; fileA[stA.channel] = ''; $('a-file-name').textContent = '';
+  $('a-status').textContent = `Channel ${stA.channel + 1} now carries the ${SRC_NAME[kind]}…`;
+  worker.postMessage({ type: 'sourceA', channel: stA.channel, kind });
+};
+$('a-file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('a-status').textContent = `Reading ${f.name}…`;
+  try {
+    const { chs } = await readAudioFile(f, 8000, 1, 32768);
+    srcA[stA.channel] = 'custom'; fileA[stA.channel] = f.name; $('a-src').value = 'custom';
+    $('a-file-name').textContent = `🎵 ${f.name} (first 4.1 s, band-limited to 300–3400 Hz)`;
+    worker.postMessage({ type: 'sourceA', channel: stA.channel, kind: 'custom', data: chs[0] });
+  } catch (err) { $('a-status').textContent = `Could not read ${f.name}: try a .wav or .mp3 file.`; }
+};
+$('b-src').onchange = e => {
+  const kind = e.target.value;
+  if (kind === 'custom') { $('b-file').value = ''; $('b-file').click(); $('b-src').value = stB.src; return; }
+  stB.src = kind; $('b-file-name').textContent = '';
+  $('b-status').textContent = `Building the FM stereo signal from the ${SRC_NAME[kind]}…`; $('busyB1').classList.add('on');
+  worker.postMessage({ type: 'sourceB', kind });
+};
+$('b-file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('b-status').textContent = `Reading ${f.name}…`;
+  try {
+    const { chs } = await readAudioFile(f, 32000, 2, 131072);
+    stB.src = 'custom'; $('b-src').value = 'custom';
+    $('b-file-name').textContent = `🎵 ${f.name} (first 4.1 s, low-pass 15 kHz)`;
+    $('b-status').textContent = `Building the FM stereo signal from ${f.name}…`; $('busyB1').classList.add('on');
+    worker.postMessage({ type: 'sourceB', kind: 'custom', L: chs[0], R: chs[1] });
+  } catch (err) { $('b-status').textContent = `Could not read ${f.name}: try a .wav or .mp3 file.`; }
+};
+
+// ============================ PART A UI ===================================
+const ORD = { fir: [64, 128, 256, 512, 1024, 2048], iir: [2, 4, 6, 8, 10] };
+const stA = { channel: 0, spacing: 4000, ftype: 'ideal', ordIdx: { fir: 2, iir: 3 }, edges: 'signal', noise: false, snr: 10, phi: 0, df: 0 };
+function paramsA() { return { channel: stA.channel, spacing: stA.spacing, ftype: stA.ftype, order: stA.ftype === 'ideal' ? 0 : ORD[stA.ftype][stA.ordIdx[stA.ftype]],
+  edges: stA.edges, snr: stA.noise ? stA.snr : null, phi: stA.phi, df: stA.df }; }
+let tA = null;
+function requestA() { syncA(); clearTimeout(tA); tA = setTimeout(() => { latest.A = ++seq; $('busyA1').classList.add('on'); worker.postMessage({ type: 'update', part: 'A', id: latest.A, params: paramsA() }); }, 90); }
+function syncA() {
+  const fcs = [0, 1, 2, 3].map(i => 12 + i * stA.spacing / 1000);
+  const sel = $('a-ch'); [...sel.options].forEach((o, i) => o.textContent = `Channel ${i + 1} · fc = ${fcs[i].toFixed(1)} kHz`);
+  $('a-sp-v').textContent = (stA.spacing / 1000).toFixed(1) + ' kHz';
+  $('a-ord-box').style.display = stA.ftype === 'ideal' ? 'none' : '';
+  if (stA.ftype !== 'ideal') { const o = $('a-ord'); o.max = ORD[stA.ftype].length - 1; o.value = stA.ordIdx[stA.ftype]; $('a-ord-v').textContent = ORD[stA.ftype][stA.ordIdx[stA.ftype]]; }
+  $('a-edges').classList.toggle('dis', stA.ftype === 'ideal');
+  [...$('a-edges').children].forEach(b => b.classList.toggle('on', b.dataset.v === stA.edges));
+  $('a-snr-box').style.display = stA.noise ? '' : 'none';
+  $('a-snr-v').textContent = stA.snr + ' dB'; $('a-phi-v').textContent = stA.phi + '°'; $('a-df-v').textContent = stA.df + ' Hz';
+}
+$('a-ch').onchange = e => { stA.channel = +e.target.value; $('a-src').value = srcA[stA.channel]; $('a-file-name').textContent = fileA[stA.channel] ? `🎵 ${fileA[stA.channel]}` : ''; requestA(); };
+$('a-sp').oninput = e => { stA.spacing = +e.target.value; requestA(); };
+$('a-ft').onchange = e => { stA.ftype = e.target.value; requestA(); };
+$('a-ord').oninput = e => { stA.ordIdx[stA.ftype] = +e.target.value; requestA(); };
+[...$('a-edges').children].forEach(b => b.onclick = () => { stA.edges = b.dataset.v; requestA(); });
+$('a-noise').onchange = e => { stA.noise = e.target.checked; requestA(); };
+$('a-snr').oninput = e => { stA.snr = +e.target.value; requestA(); };
+$('a-phi').oninput = e => { stA.phi = +e.target.value; requestA(); };
+$('a-df').oninput = e => { stA.df = +e.target.value; requestA(); };
+$('a-reset').onclick = () => { Object.assign(stA, { channel: 0, spacing: 4000, ftype: 'ideal', edges: 'signal', noise: false, snr: 10, phi: 0, df: 0 });
+  $('a-ch').value = 0; $('a-sp').value = 4000; $('a-ft').value = 'ideal'; $('a-noise').checked = false; $('a-snr').value = 10; $('a-phi').value = 0; $('a-df').value = 0; requestA(); };
+$('a-play-o').onclick = e => lastA && play([lastA.audioM.map(v => v * 0.9)], lastA.fs, e.currentTarget);
+$('a-play-r').onclick = e => lastA && play([lastA.audioY], lastA.fs, e.currentTarget);
+$('a-stop').onclick = stopSound;
+
+function renderA(r) {
+  const k = stA.channel, p = paramsA();
+  $('roA-fc').textContent = fmtHz(r.fcs[k]);
+  $('roA-fcs').textContent = `channel ${k + 1} occupies ${(r.fcs[k] / 1000 + 0.3).toFixed(1)}–${(r.fcs[k] / 1000 + 3.4).toFixed(1)} kHz`;
+  $('roA-gb').textContent = stA.spacing < 3100 ? 'overlap' : fmtHz(r.guard);
+  $('roA-snr').textContent = r.snr > 90 ? '> 90 dB' : fmt(r.snr) + ' dB';
+  $('roA-snrth').textContent = r.snrTh !== null ? `theory Pu/(N0B) = ${fmt(r.snrTh)} dB` : 'vs original voice';
+  $('roA-xt').textContent = r.xt <= -149 ? '< −100 dB' : fmt(r.xt) + ' dB';
+  $('roA-rho').textContent = fmt(r.rho, 3);
+  $('roA-rhoth').textContent = stA.phi > 0 && stA.df === 0 ? `theory cos φ = ${Math.cos(stA.phi * Math.PI / 180).toFixed(3)}` : '1 = identical shape';
+  // 1) composite spectrum with channel slots
+  const compDb = toDb(r.compP), top = Math.ceil(maxOf(compDb) / 10) * 10 + 5;
+  const bands = r.fcs.map((fc, i) => ({ x0: (fc + 300) / 1000, x1: (fc + 3400) / 1000, color: C.ch[i], alpha: i === k ? 0.30 : 0.12, label: `Ch ${i + 1}` }));
+  plot('cA1', { x0v: 0.025, dx: 0.05, xr: [8, 30], yr: [top - 90, top], series: [{ name: 'composite PSD', y: compDb, color: C.ink, width: 1.4 }],
+    bands, vlines: [{ x: r.f1 / 1000, color: C.cream }, { x: r.f2 / 1000, color: C.cream }],
+    xunit: 'kHz', yunit: 'dB/Hz', xfmt: v => v, xtip: v => v.toFixed(2), ytip: v => v.toFixed(1) + ' dB/Hz', yfmt: v => v });
+  legend('lgA1', [{ name: 'composite PSD (signal + noise)', color: C.ink }, { name: 'receiver pass-band', color: C.cream, dash: true }]);
+  // 2) receiver filter
+  plot('cA2', { x0v: 0.025, dx: 0.05, xr: [8, 30], yr: [-100, 5], yticks: [-100, -80, -60, -40, -20, 0],
+    series: [{ name: '|H(f)|', y: Array.from(r.filtDb), color: C.cream, width: 2 }], bands,
+    xunit: 'kHz', yunit: 'dB', xfmt: v => v, xtip: v => v.toFixed(2), ytip: v => v.toFixed(1) + ' dB', yfmt: v => v });
+  const fname = p.ftype === 'ideal' ? 'ideal mask' : (p.ftype === 'fir' ? `FIR order ${p.order}` : `Butterworth order ${p.order}`);
+  legend('lgA2', [{ name: `${fname}, ${(r.f1 / 1000).toFixed(2)}–${(r.f2 / 1000).toFixed(2)} kHz`, color: C.cream }]);
+  // 3) waveform
+  const n = r.waveM.length, dtm = 1000 / r.fs, t0 = r.waveT0 * 1000;
+  const wmax = Math.max(1.05, Math.ceil(Math.max(maxOf(Array.from(r.waveY, Math.abs)), 1) * 10) / 10);
+  plot('cA3', { x0v: t0, dx: dtm, xr: [t0, t0 + n * dtm], yr: [-wmax, wmax], series: [{ name: 'original', y: r.waveM, color: C.orig, width: 2 }, { name: 'recovered', y: r.waveY, color: C.rec, width: 2 }],
+    xunit: 'ms', yunit: 'V', xfmt: v => v.toFixed(0), xtip: v => v.toFixed(2), yfmt: v => v.toFixed(1), ytip: v => v.toFixed(3) + ' V' });
+  legend('lgA3', [{ name: 'original', color: C.orig }, { name: 'recovered', color: C.rec }]);
+  // 4) spectra
+  const sM = toDb(r.specM), sY = toDb(r.specY), t4 = Math.ceil(maxOf(sM) / 10) * 10 + 5;
+  plot('cA4', { x0v: 0.00625, dx: 0.0125, xr: [0, 4.5], yr: [t4 - 80, t4], series: [{ name: 'original', y: sM, color: C.orig, width: 1.6 }, { name: 'recovered', y: sY, color: C.rec, width: 1.6 }],
+    xunit: 'kHz', yunit: 'dB/Hz', xfmt: v => v, xtip: v => v.toFixed(3), yfmt: v => v, ytip: v => v.toFixed(1) + ' dB/Hz' });
+  legend('lgA4', [{ name: 'original', color: C.orig }, { name: 'recovered', color: C.rec }]);
+  // explanation
+  const msg = [];
+  if (stA.spacing < 3100) msg.push('<b>Channels overlap.</b> The spacing is smaller than the 3.1 kHz voice band, so the spectra of neighbouring channels overlap and no filter can separate them: crosstalk.');
+  else if (p.ftype !== 'ideal' && stA.edges === 'signal') msg.push(`<b>Filter edges on the voice band.</b> A real filter is about 6 dB down at its cut-off and its transition band cuts into 300–900 Hz, where speech is strongest, so the wanted voice itself is distorted (SNR ${fmt(r.snr)} dB). Try <i>Middle of guard band</i>.`);
+  else if (p.ftype !== 'ideal') msg.push(`<b>Filter edges in the guard band.</b> The transition band now falls into the empty ${Math.round(r.guard)} Hz guard band: the voice passes untouched and the neighbours are rejected.`);
+  if (stA.phi > 0) msg.push(`<b>Phase error φ = ${stA.phi}°.</b> The output is m(t)cos φ + m̂(t)sin φ, so ρ = cos φ = ${Math.cos(stA.phi * Math.PI / 180).toFixed(3)}. The ear is not very sensitive to phase: the speech stays clear.`);
+  if (stA.df > 0) msg.push(`<b>Frequency error Δf = ${stA.df} Hz.</b> Every frequency component is shifted by ${stA.df} Hz, the harmonics are no longer multiples of the pitch: “Donald Duck” voice.`);
+  if (stA.noise) msg.push(`<b>Channel noise.</b> SSB has a figure of merit of 1: the recovered SNR follows P<sub>u</sub>/(N<sub>0</sub>B) = ${fmt(r.snrTh)} dB (measured ${fmt(r.snr)} dB).`);
+  if (!msg.length) msg.push('<b>Ideal receiver.</b> Each USSB channel sits in its own 4 kHz slot with a 900 Hz guard band. The receiver selects one slot and multiplies by the exact carrier: the voice comes back alone and unchanged.');
+  $('a-callout').innerHTML = msg.slice(0, 2).map(t => `<p>${t}</p>`).join('');
+  $('a-play-o').textContent = srcA[k] === 'voice' ? '▶ Original voice' : '▶ Original message';
+  $('a-play-r').textContent = srcA[k] === 'voice' ? '▶ Recovered voice' : '▶ Recovered message';
+}
+
+// ============================ PART B UI ===================================
+const stB = { cnr: 25, emph: true, phi38: 0, out: 'stereo', src: 'song' };
+let tB = null;
+function requestB() { syncB(); clearTimeout(tB); tB = setTimeout(() => { latest.B = ++seq; $('busyB1').classList.add('on'); worker.postMessage({ type: 'update', part: 'B', id: latest.B, params: { cnr: stB.cnr, emph: stB.emph, phi38: stB.phi38 } }); }, 120); }
+function syncB() { $('b-cnr-v').textContent = stB.cnr.toFixed(1) + ' dB'; $('b-phi-v').textContent = stB.phi38 + '°'; [...$('b-out').children].forEach(b => b.classList.toggle('on', b.dataset.v === stB.out)); }
+$('b-cnr').oninput = e => { stB.cnr = +e.target.value; requestB(); };
+$('b-emph').onchange = e => { stB.emph = e.target.checked; requestB(); };
+$('b-phi').oninput = e => { stB.phi38 = +e.target.value; requestB(); };
+[...$('b-out').children].forEach(b => b.onclick = () => { stB.out = b.dataset.v; syncB(); });
+$('b-reset').onclick = () => { Object.assign(stB, { cnr: 25, emph: true, phi38: 0 }); $('b-cnr').value = 25; $('b-emph').checked = true; $('b-phi').value = 0; requestB(); };
+const monoOf = (l, r) => Float32Array.from(l, (v, i) => (v + r[i]) / 2);
+$('b-play-o').onclick = e => origB && play(stB.out === 'mono' ? [monoOf(origB.origL, origB.origR)] : [origB.origL, origB.origR], origB.fs, e.currentTarget);
+$('b-play-r').onclick = e => lastB && play(stB.out === 'mono' ? [monoOf(lastB.audioL, lastB.audioR)] : [lastB.audioL, lastB.audioR], lastB.fs, e.currentTarget);
+$('b-stop').onclick = stopSound;
+
+function renderB(r) {
+  const below = r.snrMono < r.thMono - 1;
+  $('roB-cnr').textContent = stB.cnr.toFixed(1) + ' dB';
+  $('roB-mono').textContent = fmt(r.snrMono) + ' dB'; $('roB-monoth').textContent = `theory ${fmt(r.thMono)} dB${below ? ' · below threshold' : ''}`;
+  $('roB-st').textContent = fmt(r.snrSt) + ' dB'; $('roB-stth').textContent = `theory ${fmt(r.thSt)} dB`;
+  $('roB-sep').textContent = isFinite(r.sep) ? fmt(r.sep) + ' dB' : '∞ (ideal)';
+  // 1) multiplex
+  const mp = toDb(r.mpxP), t1 = Math.ceil(maxOf(mp) / 10) * 10 + 5;
+  plot('cB1', { x0v: 0.05, dx: 0.1, xr: [0, 60], yr: [t1 - 85, t1], series: [{ name: 'x_b(t) PSD', y: mp, color: C.rec, width: 1.4 }],
+    bands: [{ x0: 0, x1: 15, color: C.ch[0], alpha: .12, label: 'L+R' }, { x0: 18.6, x1: 19.4, color: C.ch[1], alpha: .35, label: 'pilot' }, { x0: 23, x1: 53, color: C.ch[2], alpha: .12, label: 'L−R on 38 kHz (DSB-SC)' }],
+    xunit: 'kHz', yunit: 'dB/Hz', xfmt: v => v, xtip: v => v.toFixed(1), yfmt: v => v, ytip: v => v.toFixed(1) + ' dB/Hz' });
+  legend('lgB1', [{ name: `peak ${r.peak.toFixed(3)} V → Δf ≤ 75 kHz`, color: C.rec }]);
+  // 2) noise PSD after the discriminator (linear, like Fig. 2 of the report)
+  const nShow = Math.min(r.noiseP.length, 128), fN = Array.from({ length: nShow }, (_, i) => (i + 0.5) * 0.5), th = fN.map(f => 2 * r.N0 * (f * 1000) ** 2 / (75e3 ** 2));
+  const scale = Math.pow(10, Math.floor(Math.log10(th[th.length - 1] * 1.2)));
+  const simY = Array.from(r.noiseP.slice(0, nShow), v => v / scale), thY = th.map(v => v / scale), ymax = Math.max(maxOf(thY) * 1.15, Math.min(maxOf(simY), maxOf(thY) * 3));
+  plot('cB2', { xs: fN, xr: [0, 64], yr: [0, ymax], series: [{ name: 'simulated', y: simY, color: C.rec, width: 1.4 }, { name: 'theory 2N₀f²/(A꜀²k_f²)', y: thY, color: C.orig, width: 2, dash: [6, 4] }],
+    bands: [{ x0: 0, x1: 15, color: C.ch[0], alpha: .10, label: 'L+R' }, { x0: 23, x1: 53, color: C.ch[2], alpha: .10, label: 'L−R' }],
+    xunit: 'kHz', yunit: `PSD (×${scale.toExponential(0)} V²/Hz)`, xfmt: v => v, xtip: v => v.toFixed(1), yfmt: v => +v.toFixed(2), ytip: v => v.toFixed(3) });
+  legend('lgB2', [{ name: 'simulated', color: C.rec }, { name: 'theory ∝ f²', color: C.orig, dash: false }]);
+  // 3) waveform L
+  const n = r.waveL.length, dtm = 1000 / r.fs, t0 = r.waveT0 * 1000;
+  const wm = Math.max(1.05, Math.ceil(maxOf(Array.from(r.waveRec, Math.abs)) * 10) / 10);
+  plot('cB3', { x0v: t0, dx: dtm, xr: [t0, t0 + n * dtm], yr: [-wm, wm], series: [{ name: 'original L', y: r.waveL, color: C.orig, width: 2 }, { name: 'recovered L', y: r.waveRec, color: C.rec, width: 2 }],
+    xunit: 'ms', yunit: 'V', xfmt: v => v.toFixed(0), xtip: v => v.toFixed(2), yfmt: v => v.toFixed(1), ytip: v => v.toFixed(3) + ' V' });
+  legend('lgB3', [{ name: 'original', color: C.orig }, { name: 'recovered', color: C.rec }]);
+  // 4) output spectrum L
+  const sL = toDb(r.specL), sR = toDb(r.specR), t4 = Math.ceil(maxOf(sL) / 10) * 10 + 5;
+  plot('cB4', { x0v: 0.025, dx: 0.05, xr: [0, 16], yr: [t4 - 90, t4], series: [{ name: 'original', y: sL, color: C.orig, width: 1.6 }, { name: 'recovered', y: sR, color: C.rec, width: 1.6 }],
+    xunit: 'kHz', yunit: 'dB/Hz', xfmt: v => v, xtip: v => v.toFixed(2), yfmt: v => v, ytip: v => v.toFixed(1) + ' dB/Hz' });
+  legend('lgB4', [{ name: 'original', color: C.orig }, { name: 'recovered', color: C.rec }]);
+  const msg = [];
+  if (below) msg.push(`<b>Below the FM threshold.</b> At ${stB.cnr} dB CNR the noise sometimes beats the carrier: the phase jumps by 2π and sharp “clicks” appear. The SNR falls ${fmt(r.thMono - r.snrMono)} dB below the theory line.`);
+  if (stB.emph) msg.push(`<b>Pre-/de-emphasis on.</b> The noise after the discriminator grows like f²; de-emphasis cuts it above f<sub>0</sub> = 2.1 kHz: +${(10 * Math.log10(r.I)).toFixed(1)} dB (mono), +${(10 * Math.log10(r.Ist)).toFixed(1)} dB (stereo). Price: the multiplex peak rises, about ${r.emphPenalty.toFixed(1)} dB of level is given back.`);
+  else msg.push('<b>No emphasis.</b> The output noise rises with frequency (hiss). Turn on pre-/de-emphasis and listen: the hiss drops by about 13 dB.');
+  if (stB.phi38 > 0) msg.push(`<b>38 kHz phase error ${stB.phi38}°.</b> L−R is demodulated with gain cos φ, so part of L leaks into R: separation = 20 log[(1+cos φ)/(1−cos φ)] = ${fmt(r.sep)} dB.`);
+  else if (!below) msg.push('<b>Stereo costs SNR.</b> L−R travels at 23–53 kHz, in the noisiest part of the f² parabola, so the stereo output is about 15 dB noisier than mono.');
+  $('b-callout').innerHTML = msg.slice(0, 2).map(t => `<p>${t}</p>`).join('');
+  $('b-play-o').textContent = stB.src === 'song' ? '▶ Original song' : '▶ Original audio';
+  $('b-play-r').textContent = stB.src === 'song' ? '▶ Received song' : '▶ Received audio';
+}
+
+// ============================ GALLERY =====================================
+const gst = { part: 0, k: 0 }, gplayer = $('g-player');
+function gShow(k) {
+  const F = GALLERY[gst.part].figures; gst.k = Math.min(Math.max(k, 0), F.length - 1);
+  $('g-fig').value = gst.k; $('g-img').src = 'figures/' + F[gst.k].file;
+  $('g-obs').innerHTML = '<b>Observation</b>' + F[gst.k].obs.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+}
+function gPart(p) {
+  gst.part = p; const P = GALLERY[p];
+  $('g-fig').innerHTML = P.figures.map((f, i) => `<option value="${i}">${esc(f.title)}</option>`).join('');
+  let h = '', last = '';
+  P.sounds.forEach((s, i) => { if (s.group !== last) { last = s.group; h += `<div class="grp">${esc(s.group)}</div>`; } h += `<button class="btn snd" data-i="${i}">▶&nbsp; ${esc(s.label)}</button>`; });
+  $('g-sounds').innerHTML = h;
+  $('g-sounds').querySelectorAll('.snd').forEach(b => b.onclick = () => {
+    stopSound(); const S = P.sounds[+b.dataset.i];
+    $('g-sounds').querySelectorAll('.snd').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    gplayer.src = 'audio/' + S.file; gplayer.play().catch(() => {});
+    $('g-heard').innerHTML = `<b>What we heard: ${esc(S.label)}</b><br>${esc(S.heard)}`;
+  });
+  gShow(0);
+}
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+gplayer.onended = () => $('g-sounds').querySelectorAll('.snd').forEach(x => x.classList.remove('on'));
+$('g-part').onchange = e => gPart(+e.target.value);
+$('g-fig').onchange = e => gShow(+e.target.value);
+$('g-prev').onclick = () => gShow(gst.k - 1); $('g-next').onclick = () => gShow(gst.k + 1);
+$('g-img').onclick = () => { $('zoomimg').src = $('g-img').src; $('zoom').style.display = 'flex'; };
+$('zoom').onclick = () => $('zoom').style.display = 'none';
+gPart(0);
+
+// ============================ tabs ========================================
+const PAGES = {
+  A: ['Part A · SSB / FDM workbench', 'Four voices, each moved to its own sub-carrier with single-sideband (USSB) modulation, added into one channel, then separated again by the receiver. Change the spacing, the filter, the noise and the local oscillator, or send a tone, a melody or your own sound, and watch / listen to the result.'],
+  B: ['Part B · FM stereo workbench', 'The stereo song is turned into the multiplex (L+R, 19 kHz pilot, L−R on 38 kHz), frequency-modulated with Δf = 75 kHz, sent through a noisy channel and decoded. Lower the CNR to reach the FM threshold, switch pre-/de-emphasis on and off, or send your own song.'],
+  G: ['Report figures & sounds', 'The figures of the report (exactly as in the PDF) with their observations, and the 10-second listening-test sounds produced by PartA.m and PartB.m.']
+};
+function showPage(p) {
+  stopSound(); gplayer.pause();
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'page-' + p));
+  $('pageTitle').textContent = PAGES[p][0]; $('pageLead').textContent = PAGES[p][1];
+  requestAnimationFrame(() => Object.keys(plots).forEach(id => draw(id)));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showPage(b.dataset.page));
+showPage('A'); syncA(); syncB();
+</script>
+</body>
+</html>
